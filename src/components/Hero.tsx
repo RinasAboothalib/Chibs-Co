@@ -1,137 +1,138 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { bounds, ChibiCutout, DollId } from './ChibiCutout';
-import './Hero.css';
+import React from 'react';
+import { motion } from 'motion/react';
+import { ArrowDown, Instagram, Heart } from 'lucide-react';
+import { BRAND_CONTACTS, IMAGES } from '../data/chibiData';
 
 interface HeroProps {
   onExploreClick: () => void;
   onCustomClick: () => void;
 }
 
-const VARIANTS: { category: string; color: string; name: string; spec: string; main: DollId[] }[] = [
-  { category: 'Couples', color: '#9E3B46', name: 'Black & Red Florals', spec: 'Gold-rimmed glasses + Hand painted', main: ['redLady', 'redGent'] },
-  { category: 'Devotional', color: '#6F8FB8', name: 'Sacred Heart & Our Lady', spec: 'Rosary detail + Gold trim', main: ['heart', 'lady'] },
-  { category: 'Couples', color: '#CC6E8F', name: 'Suit & Florals', spec: 'Tailored suit + Rose print dress', main: ['suit', 'floral'] },
-  { category: 'Weddings', color: '#B9606A', name: 'Wedding Keepsake', spec: 'Engraved wooden base + Hand painted', main: ['keepsake'] },
-  { category: 'Couples', color: '#8C78C9', name: 'Mint & Teal', spec: 'Fine patterns + Hand painted', main: ['mint', 'teal'] },
-  { category: 'Families', color: '#5B7FC7', name: 'Family Portrait Set', spec: 'Matched outfits + Every height', main: ['redDress', 'printDress', 'child'] },
-  { category: 'Couples', color: '#E0915E', name: 'Maroon & Gold', spec: 'Gold detailing + Made to order', main: ['maroon', 'gold'] },
-  { category: 'Couples', color: '#3F8F8A', name: 'Red & Cream', spec: 'Saree and shirt + Made with love', main: ['saree', 'cream'] },
-];
-
-const glide = [0.2, 0.7, 0.25, 1] as const;
-
 export const Hero: React.FC<HeroProps> = ({ onExploreClick, onCustomClick }) => {
-  const [index, setIndex] = useState(0);
-  const reduced = useReducedMotion();
-  const section = useRef<HTMLElement>(null);
-  const dragStart = useRef<number | null>(null);
-  const variant = VARIANTS[index];
-  // as wide as the frame allows without growing taller than 540 units
-  const { w, h } = bounds(variant.main);
-  const width = Math.min(460, (540 * w) / h);
-
-  const step = (dir: number) => setIndex((i) => (i + dir + VARIANTS.length) % VARIANTS.length);
-
-  useEffect(() => {
-    if (reduced) return;
-    const timer = setTimeout(() => step(1), 5300);
-    return () => clearTimeout(timer);
-  }, [index, reduced]);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (window.scrollY > window.innerHeight / 2) return;
-      if (e.key === 'ArrowRight') step(1);
-      if (e.key === 'ArrowLeft') step(-1);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, []);
-
-  const tilt = (x: number, y: number) => {
-    section.current!.style.setProperty('--ry', `${x * 30}deg`);
-    section.current!.style.setProperty('--rx', `${y * -12}deg`);
-  };
-
-  const enter = (delay: number) => ({ duration: reduced ? 0 : 0.95, delay: reduced ? 0 : delay, ease: glide });
-
   return (
-    <section
-      id="hero"
-      ref={section}
-      className="gloop"
-      style={{ backgroundColor: variant.color }}
-      onPointerDown={(e) => {
-        if (!(e.target as Element).closest('a, button')) dragStart.current = e.clientX;
-      }}
-      onPointerUp={(e) => {
-        const dx = dragStart.current === null ? 0 : e.clientX - dragStart.current;
-        dragStart.current = null;
-        if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
-      }}
-      onPointerMove={(e) => {
-        if (reduced || e.pointerType !== 'mouse') return;
-        tilt(e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5);
-      }}
-      onPointerLeave={() => tilt(0, 0)}
-    >
-      <h1 className="sr-only">Little Wooden Characters, Made Especially for You.</h1>
+    <section id="hero" className="relative min-h-[92vh] lg:min-h-screen flex items-center justify-center overflow-hidden bg-[#101B2B]">
+      {/* Background Image with warm editorial scrim overlay & motion scale */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
+        <motion.img
+          initial={{ scale: 1.08 }}
+          animate={{ scale: 1.01 }}
+          transition={{ duration: 1.8, ease: [0.16, 1, 0.3, 1] }}
+          src={IMAGES.hero}
+          alt="Hand-painted wooden Sweet Chibis on artisan studio desk"
+          className="w-full h-full object-cover object-center filter brightness-95"
+          referrerPolicy="no-referrer"
+          fetchPriority="high"
+        />
+        {/* Measured dark gallery scrim to ensure text legibility */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#101B2B] via-[#101B2B]/60 to-black/40" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,rgba(16,27,43,0.4)_100%)]" />
+      </div>
 
-      <div className="gloop-frame">
-        <motion.span aria-hidden="true" className="gloop-word gloop-sweet" initial={reduced ? false : { x: '-100vw' }} animate={{ x: 0 }} transition={enter(0.3)}>
-          SWEET
-        </motion.span>
+      {/* Floating subtle organic brushstroke ambient orbs */}
+      <motion.div
+        animate={{ y: [0, -12, 0], opacity: [0.2, 0.35, 0.2] }}
+        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute top-1/4 right-10 sm:right-24 w-48 h-48 rounded-full bg-[#E8A598]/20 blur-3xl pointer-events-none z-0"
+      />
+      <motion.div
+        animate={{ y: [0, 15, 0], opacity: [0.15, 0.3, 0.15] }}
+        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+        className="absolute bottom-1/4 left-8 sm:left-20 w-64 h-64 rounded-full bg-[#7D2235]/25 blur-3xl pointer-events-none z-0"
+      />
 
-        <div className="gloop-shadow" />
+      {/* Hero content container with staggered entrance */}
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 text-center text-[#FAF7F2]">
 
-        <AnimatePresence>
-          {/* drops in from the top, falls out through the bottom */}
-          <motion.div
-            key={`main-${index}`}
-            className="gloop-main"
-            style={{ '--w': width } as React.CSSProperties}
-            initial={reduced ? false : { y: '-110vh' }}
-            animate={{ y: 0 }}
-            exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { y: '110vh', transition: { duration: 0.7, ease: [0.5, 0, 0.9, 0.4] } }}
-            transition={enter(0.3)}
-          >
-            <ChibiCutout dolls={variant.main} label={variant.name} />
-            {variant.main[0] !== 'keepsake' && <div className="gloop-base" />}
-          </motion.div>
-        </AnimatePresence>
+        {/* Small eyebrow */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          className="inline-flex items-center gap-2 mb-6 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-xs sm:text-sm tracking-widest uppercase font-medium text-[#FAF7F2]/90"
+        >
+          <Heart className="w-3.5 h-3.5 text-[#E8A598]" />
+          <span>Hand-Painted &bull; Personalized &bull; Made With Love</span>
+        </motion.div>
 
-        <motion.span aria-hidden="true" className="gloop-word gloop-chibis" initial={reduced ? false : { x: '100vw' }} animate={{ x: 0 }} transition={enter(1)}>
-          CHIBIS
-        </motion.span>
+        {/* Main heading */}
+        <motion.h1
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.9, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          className="font-serif text-4xl sm:text-6xl md:text-7xl font-normal tracking-tight text-[#FAF7F2] leading-[1.1] mb-6 max-w-4xl mx-auto drop-shadow-sm text-balance"
+        >
+          Little Wooden Characters,
+          <span className="block italic font-light text-[#E8A598] mt-1 sm:mt-2">
+            Made Especially for You.
+          </span>
+        </motion.h1>
 
-        <div className="gloop-info">
-          <span className="gloop-pill">{variant.category}</span>
-          <motion.div key={index} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.4 }}>
-            <h2>{variant.name}</h2>
-            <p>{variant.spec}</p>
-          </motion.div>
-        </div>
-
-        <p className="gloop-desc">
+        {/* Supporting text */}
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          className="text-base sm:text-lg md:text-xl text-[#FAF7F2]/85 max-w-2xl mx-auto font-light leading-relaxed mb-10"
+        >
           Meet our Sweet Chibis — hand-painted wooden dolls created as meaningful gifts, keepsakes and charming additions to your workspace.
-        </p>
+        </motion.p>
 
-        <div className="gloop-arrows">
-          <button onClick={() => step(-1)} aria-label="Previous chibi">
-            <ChevronLeft />
-          </button>
-          <button onClick={() => step(1)} aria-label="Next chibi">
-            <ChevronRight />
-          </button>
-        </div>
+        {/* Action CTAs */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
+          className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5 mb-10"
+        >
+          <motion.button
+            whileHover={{ scale: 1.03, translateY: -2 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={onExploreClick}
+            className="w-full sm:w-auto px-8 py-3.5 bg-[#FAF7F2] text-[#101B2B] hover:bg-white font-medium text-sm sm:text-base rounded-full shadow-lg hover:shadow-xl transition-colors cursor-pointer"
+          >
+            Explore Sweet Chibis
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.03, translateY: -2 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={onCustomClick}
+            className="w-full sm:w-auto px-8 py-3.5 bg-[#7D2235] hover:bg-[#68192A] text-[#FAF7F2] font-medium text-sm sm:text-base rounded-full shadow-lg hover:shadow-xl transition-colors border border-[#8E2F43] cursor-pointer"
+          >
+            Create a Custom Chibi
+          </motion.button>
+        </motion.div>
+
+        {/* Instagram icon CTA */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8, delay: 0.7 }}
+          className="inline-block"
+        >
+          <a
+            href={BRAND_CONTACTS.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram @chibs_n.co"
+            title="Follow @chibs_n.co on Instagram"
+            className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-black/25 hover:bg-black/45 hover:scale-110 active:scale-95 backdrop-blur-sm border border-white/15 transition-all cursor-pointer"
+          >
+            <Instagram className="w-5 h-5 text-[#E8A598]" />
+          </a>
+        </motion.div>
       </div>
 
-      <div className="gloop-bar">
-        <button onClick={onExploreClick} className="gloop-ghost">Explore Chibis</button>
-        <button onClick={onCustomClick} className="gloop-ghost">Custom Order</button>
-      </div>
+      {/* Scroll down indicator */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1, duration: 0.8 }}
+        className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 hidden sm:flex flex-col items-center gap-1.5 text-[#FAF7F2]/60 hover:text-[#FAF7F2] transition-colors cursor-pointer"
+        onClick={onExploreClick}
+      >
+        <span className="text-[10px] uppercase tracking-widest font-mono">Scroll to Discover</span>
+        <ArrowDown className="w-4 h-4 animate-bounce" />
+      </motion.div>
     </section>
   );
 };

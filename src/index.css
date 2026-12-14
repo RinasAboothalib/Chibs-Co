@@ -59,15 +59,6 @@
       animation: scroll-zoom linear both;
       animation-timeline: view();
     }
-    /* giant words in page headers slide apart while scrolling away */
-    main .page-word {
-      animation: scroll-drift linear both;
-      animation-timeline: scroll();
-      animation-range: 0 100vh;
-    }
-    main .page-word ~ .page-word {
-      --drift: 18vw;
-    }
   }
 }
 @keyframes scroll-rise {
@@ -77,41 +68,27 @@
   from { transform: scale(1.2); }
   to { transform: scale(1.02); }
 }
-@keyframes scroll-drift {
-  to { translate: var(--drift, -18vw) 0; }
-}
 
 main img.object-contain[loading='lazy'] {
   animation: none;
 }
 
-/* Section transitions: the hero sinks away, each following section opens up over it. */
+/* Section transitions: each following section opens up over it. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    main #hero .gloop-frame {
-      animation: hero-sink linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0 100vh;
-    }
     main section:not(#hero) {
       animation: section-open linear both;
       animation-timeline: view();
       animation-range: entry 0px entry 320px;
     }
-    main .page-word {
-      animation-timeline: scroll(root);
-    }
   }
-}
-@keyframes hero-sink {
-  to { scale: 0.86; opacity: 0.2; }
 }
 @keyframes section-open {
   from { clip-path: inset(80px 6% 0 6% round 48px); }
   to { clip-path: inset(0 0 0 0 round 0); }
 }
 
-/* Floating "Let's talk": same size formulas and baseline as the hero's .gloop-ghost buttons. */
+/* Floating "Let's talk" button */
 .lets-talk {
   --u: min(100vw / 1440, 100svh / 900);
   position: fixed;
@@ -144,8 +121,7 @@ main img.object-contain[loading='lazy'] {
   }
 }
 
-/* all three hero buttons share one width */
-.gloop-bar .gloop-ghost,
+/* fixed width for the floating button */
 .lets-talk {
   width: max(116px, var(--u) * 172);
   min-width: 0;
@@ -154,8 +130,6 @@ main img.object-contain[loading='lazy'] {
 }
 @media (orientation: portrait) and (max-width: 1100px) {
   .lets-talk { width: calc((100vw - 52px) / 3); font-size: 14px; }
-  .gloop .gloop-bar { padding-right: calc((100vw - 52px) / 3 + 26px); font-size: 14px; }
-  .gloop .gloop-bar .gloop-ghost { width: auto; flex: 1; }
 }
 
 .lets-talk {
