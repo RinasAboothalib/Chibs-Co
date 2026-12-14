@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { Equal, X, ArrowUpRight } from 'lucide-react';
 import { BRAND_CONTACTS } from '../data/chibiData';
 
-export type NavPageId = 'home' | 'about' | 'creations' | 'customization' | 'gallery' | 'how-it-works' | 'contact';
+export type NavPageId = 'home' | 'about' | 'customization' | 'gallery' | 'how-it-works' | 'contact';
 
 interface NavbarProps {
   activePage: string;
@@ -14,19 +15,26 @@ export const Navbar: React.FC<NavbarProps> = ({ activePage, onNavigate, onOrderC
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const [hidden, setHidden] = useState(false);
+
   useEffect(() => {
+    let lastY = window.scrollY;
+    setHidden(false);
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 30);
+      // away while scrolling down, back on the way up; 6px ignores jitter
+      if (Math.abs(window.scrollY - lastY) < 6) return;
+      setHidden(window.scrollY > lastY && window.scrollY > 100);
+      lastY = window.scrollY;
     };
+    handleScroll(); // the page may load or switch already scrolled
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [activePage]);
 
   const navLinks: { id: NavPageId; label: string }[] = [
     { id: 'home', label: 'Home' },
     { id: 'about', label: 'About' },
-    { id: 'creations', label: 'Creations' },
-    { id: 'customization', label: 'Customization' },
     { id: 'gallery', label: 'Gallery' },
     { id: 'how-it-works', label: 'How It Works' },
     { id: 'contact', label: 'Contact' },
@@ -37,14 +45,16 @@ export const Navbar: React.FC<NavbarProps> = ({ activePage, onNavigate, onOrderC
     onNavigate(pageId);
   };
 
-  const isLightNav = isScrolled || activePage !== 'home';
+  const isLightNav = isScrolled; // clear over every page's coloured header, cream once scrolled
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 focus-within:translate-y-0 ${
+        hidden && !mobileMenuOpen ? '-translate-y-full' : ''
+      } ${
         isLightNav
           ? 'bg-[#FAF7F2]/95 backdrop-blur-md shadow-xs border-b border-[#E8E1D7] py-3.5'
-          : 'bg-gradient-to-b from-black/60 via-black/25 to-transparent text-white py-5'
+          : 'bg-gradient-to-b from-black/25 to-transparent text-white py-5'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -62,20 +72,23 @@ export const Navbar: React.FC<NavbarProps> = ({ activePage, onNavigate, onOrderC
               />
             </div>
             <span
-              className={`font-serif text-xl sm:text-2xl tracking-wide font-medium transition-colors ${
+              className={`brand-script text-xl sm:text-2xl transition-colors ${
                 isLightNav ? 'text-[#101B2B] group-hover:text-[#7D2235]' : 'text-[#FAF7F2] group-hover:text-[#E8A598]'
               }`}
             >
-              CHIBS &amp; CO.
+              Chibs &amp;co.
             </span>
           </button>
 
           {/* Zone 2: Navigation Links */}
           <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-sm font-medium tracking-wide">
-            {navLinks.map((link) => {
+            {navLinks.map((link, i) => {
               const isActive = activePage === link.id;
               return (
-                <button
+                <motion.button
+                  initial={{ opacity: 0, y: -12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.08 + i * 0.05, duration: 0.3 }}
                   key={link.id}
                   onClick={() => handleNavClick(link.id)}
                   className={`transition-colors relative py-1 cursor-pointer font-sans text-xs xl:text-sm ${
@@ -96,7 +109,7 @@ export const Navbar: React.FC<NavbarProps> = ({ activePage, onNavigate, onOrderC
                       }`}
                     />
                   )}
-                </button>
+                </motion.button>
               );
             })}
           </nav>
@@ -125,15 +138,25 @@ export const Navbar: React.FC<NavbarProps> = ({ activePage, onNavigate, onOrderC
               }`}
               aria-label="Toggle menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Equal className="w-7 h-7" />}
             </button>
           </div>
         </div>
       </div>
 
       {/* Mobile Drawer Menu */}
+      {/* reducedMotion="user" drops the movement for people who ask for less of it */}
+      <MotionConfig reducedMotion="user">
+      <AnimatePresence>
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-x-0 top-full bg-[#FAF7F2] border-b border-[#E8E1D7] shadow-xl py-6 px-6 animate-in slide-in-from-top-2 duration-200 max-h-[80vh] overflow-y-auto">
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: 'auto', opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          className="lg:hidden absolute inset-x-0 top-full overflow-hidden bg-[#FAF7F2] shadow-xl"
+        >
+          <div className="py-6 px-6 max-h-[80vh] overflow-y-auto border-b border-[#E8E1D7]">
           <nav className="flex flex-col space-y-3">
             {navLinks.map((link) => {
               const isActive = activePage === link.id;
@@ -172,8 +195,11 @@ export const Navbar: React.FC<NavbarProps> = ({ activePage, onNavigate, onOrderC
               </a>
             </div>
           </nav>
-        </div>
+          </div>
+        </motion.div>
       )}
+      </AnimatePresence>
+      </MotionConfig>
     </header>
   );
 };

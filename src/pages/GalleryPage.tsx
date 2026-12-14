@@ -1,13 +1,15 @@
 import React from 'react';
 import { PageHeader } from '../components/PageHeader';
+import { CreationsCatalog } from '../components/CreationsCatalog';
 import { GallerySection } from '../components/GallerySection';
 import { IMAGES } from '../data/chibiData';
 
 interface GalleryPageProps {
   onNavigateHome: () => void;
+  onNavigateCustomization: () => void;
 }
 
-export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigateHome }) => {
+export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigateHome, onNavigateCustomization }) => {
   return (
     <div className="bg-[#FAF7F2]/90 min-h-screen">
       <PageHeader
@@ -18,6 +20,8 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({ onNavigateHome }) => {
         onNavigateHome={onNavigateHome}
         bgImage={IMAGES.familyPortrait}
       />
+
+      <CreationsCatalog onNavigateCustomization={onNavigateCustomization} />
 
       {/* Gallery Section with Matching Equal Sized Images */}
       <GallerySection />

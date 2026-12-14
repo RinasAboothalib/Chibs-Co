@@ -2,14 +2,18 @@
 
 @layer base {
   :root {
-    --font-default: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-heading: 'Fraunces', Georgia, serif;
+    --font-default: 'Inter Tight', 'Outfit', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-heading: 'Inter Tight', system-ui, sans-serif;
   }
 
   html, body {
     font-family: var(--font-default);
     background-color: #FAF7F2;
     color: #1A2332;
+  }
+
+  /* body only: its value moves to the viewport, so position:sticky keeps working */
+  body {
     overflow-x: hidden;
   }
 
@@ -31,4 +35,215 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #8C6544;
+}
+
+@theme {
+  --font-serif: 'Inter Tight', system-ui, sans-serif;
+  --font-sans: 'Inter Tight', system-ui, sans-serif;
+}
+
+/* Scroll animations for every page. Browsers without view() just show the content. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* overflow:hidden would capture the view() timeline; clip does not */
+    main .overflow-hidden {
+      overflow: clip;
+    }
+    /* headings and cards rise in (translate/scale, so motion's transform still works) */
+    main :is(h2:not(#hero h2), .grid > *):not([role='dialog'] *, .gift-card) {
+      animation: scroll-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+    main img[loading='lazy'] {
+      animation: scroll-zoom linear both;
+      animation-timeline: view();
+    }
+    /* giant words in page headers slide apart while scrolling away */
+    main .page-word {
+      animation: scroll-drift linear both;
+      animation-timeline: scroll();
+      animation-range: 0 100vh;
+    }
+    main .page-word ~ .page-word {
+      --drift: 18vw;
+    }
+  }
+}
+@keyframes scroll-rise {
+  from { opacity: 0; translate: 0 56px; scale: 0.96; }
+}
+@keyframes scroll-zoom {
+  from { transform: scale(1.2); }
+  to { transform: scale(1.02); }
+}
+@keyframes scroll-drift {
+  to { translate: var(--drift, -18vw) 0; }
+}
+
+main img.object-contain[loading='lazy'] {
+  animation: none;
+}
+
+/* Section transitions: the hero sinks away, each following section opens up over it. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    main #hero .gloop-frame {
+      animation: hero-sink linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    main section:not(#hero) {
+      animation: section-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 320px;
+    }
+    main .page-word {
+      animation-timeline: scroll(root);
+    }
+  }
+}
+@keyframes hero-sink {
+  to { scale: 0.86; opacity: 0.2; }
+}
+@keyframes section-open {
+  from { clip-path: inset(80px 6% 0 6% round 48px); }
+  to { clip-path: inset(0 0 0 0 round 0); }
+}
+
+/* Floating "Let's talk": same size formulas and baseline as the hero's .gloop-ghost buttons. */
+.lets-talk {
+  --u: min(100vw / 1440, 100svh / 900);
+  position: fixed;
+  z-index: 50;
+  right: max(16px, var(--u) * 50);
+  bottom: max(16px, var(--u) * 40);
+  display: flex;
+  align-items: center;
+  height: max(36px, var(--u) * 52);
+  padding: 0 calc(var(--u) * 27);
+  min-width: max-content;
+  padding-inline: max(16px, var(--u) * 27);
+  border-radius: 99px;
+  background: #15803d; /* dark enough for white text */
+  color: #fff;
+  font-size: max(12px, var(--u) * 17);
+  white-space: nowrap;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s;
+}
+.lets-talk:hover {
+  background: #166534;
+  transform: scale(1.06);
+}
+@media (orientation: portrait) and (max-width: 1100px) {
+  .lets-talk {
+    --u: min(100vw / 390, 100svh / 844);
+    bottom: 16px;
+    right: 16px;
+  }
+}
+
+/* all three hero buttons share one width */
+.gloop-bar .gloop-ghost,
+.lets-talk {
+  width: max(116px, var(--u) * 172);
+  min-width: 0;
+  justify-content: center;
+  padding-inline: 0;
+}
+@media (orientation: portrait) and (max-width: 1100px) {
+  .lets-talk { width: calc((100vw - 52px) / 3); font-size: 14px; }
+  .gloop .gloop-bar { padding-right: calc((100vw - 52px) / 3 + 26px); font-size: 14px; }
+  .gloop .gloop-bar .gloop-ghost { width: auto; flex: 1; }
+}
+
+.lets-talk {
+  gap: 7px;
+  cursor: pointer;
+}
+
+/* slow blink with a spreading ring; stops while the message box is open */
+@media (prefers-reduced-motion: no-preference) {
+  .lets-talk[aria-expanded='false'] {
+    animation: lets-talk-blink 1.4s ease-in-out infinite;
+  }
+}
+@keyframes lets-talk-blink {
+  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.85); background: #15803d; }
+  50% { background: #1a9e4b; }
+  75%, 100% { box-shadow: 0 0 0 14px rgba(37, 211, 102, 0); background: #15803d; }
+}
+
+.brand-script {
+  font-family: 'Pacifico', cursive;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Occasion cards: all come forward together while scrolling, and shrink together on the way off screen. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    #gift-ideas .grid {
+      view-timeline-name: --cards;
+    }
+    main .grid > .gift-card {
+      animation: card-in linear both, card-out linear forwards;
+      animation-timeline: --cards, --cards;
+      animation-range:
+        entry 0px entry 360px,
+        exit calc(100% - 360px) exit 100%;
+    }
+  }
+}
+@keyframes card-in {
+  from { opacity: 0; filter: blur(10px); transform: perspective(900px) translateZ(-900px); }
+}
+@keyframes card-out {
+  to { opacity: 0.3; scale: 0.8; }
+}
+
+/* Gallery photos fly in from mixed sides while scrolling. The nth-child steps give a random-looking but stable order. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    #gallery {
+      overflow-x: clip;
+    }
+    main section#gallery .grid > div:nth-child(n) {
+      --x: -60vw;
+      --y: 0px;
+      --r: -10deg;
+      animation: from-side cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 110%;
+    }
+    main section#gallery .grid > div:nth-child(5n + 2) { --x: 0px; --y: 260px; --r: 8deg; }
+    main section#gallery .grid > div:nth-child(5n + 3) { --x: 60vw; --r: 12deg; }
+    main section#gallery .grid > div:nth-child(5n + 4) { --x: 45vw; --y: -200px; --r: -14deg; }
+    main section#gallery .grid > div:nth-child(5n) { --x: -45vw; --y: 220px; --r: 14deg; }
+    main section#gallery .grid > div:nth-child(7n + 6) { --x: 0px; --y: -260px; --r: -6deg; }
+  }
+}
+@keyframes from-side {
+  from { opacity: 0; translate: var(--x) var(--y); rotate: var(--r); }
+}
+
+/* shadcn-style colour tokens used by components/ui, in the site's palette */
+@theme {
+  --color-background: #faf7f2;
+  --color-foreground: #101b2b;
+  --color-card: #ffffff;
+  --color-muted: #eae2d7;
+  --color-muted-foreground: #5c6a79;
+  --color-border: #e8e1d7;
+}
+
+/* same navy as the old call-to-action block */
+.footer-dark {
+  --color-background: #101b2b;
+  --color-foreground: #faf7f2;
+  --color-card: rgba(255, 255, 255, 0.08);
+  --color-muted: #7d2235;
+  --color-muted-foreground: #b8c2d1;
+  --color-border: rgba(255, 255, 255, 0.12);
 }

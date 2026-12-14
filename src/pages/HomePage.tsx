@@ -3,7 +3,6 @@ import { Hero } from '../components/Hero';
 import { BrandIntro } from '../components/BrandIntro';
 import { FeaturedCreations } from '../components/FeaturedCreations';
 import { TestimonialsSection } from '../components/TestimonialsSection';
-import { FinalCta } from '../components/FinalCta';
 import { motion } from 'motion/react';
 import { ArrowRight, Paintbrush, Heart, Palette } from 'lucide-react';
 import { IMAGES } from '../data/chibiData';
@@ -17,7 +16,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
     <div className="space-y-0">
       {/* Hero Section */}
       <Hero
-        onExploreClick={() => onNavigate('creations')}
+        onExploreClick={() => onNavigate('gallery')}
         onCustomClick={() => onNavigate('customization')}
       />
 
@@ -115,8 +114,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       {/* Testimonials */}
       <TestimonialsSection />
 
-      {/* Final Call to Action */}
-      <FinalCta onCustomClick={() => onNavigate('customization')} />
     </div>
   );
 };

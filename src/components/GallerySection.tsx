@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { Maximize2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { GALLERY_ITEMS, GalleryItem } from '../data/chibiData';
@@ -25,6 +26,24 @@ export const GallerySection: React.FC = () => {
       setActiveLightboxIndex((activeLightboxIndex - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length);
     }
   };
+
+  const active = activeLightboxIndex === null ? null : GALLERY_ITEMS[activeLightboxIndex];
+
+  // keyboard control, and no page scrolling behind the popup
+  useEffect(() => {
+    if (activeLightboxIndex === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') nextImage();
+      if (e.key === 'ArrowLeft') prevImage();
+    };
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [activeLightboxIndex]);
 
   return (
     <section id="gallery" className="py-20 sm:py-28 bg-[#FAF7F2] border-b border-[#E8E1D7]">
@@ -64,7 +83,7 @@ export const GallerySection: React.FC = () => {
               <img
                 src={item.image}
                 alt={item.title}
-                className="w-full h-full object-cover object-center group-hover:scale-106 transition-transform duration-500 ease-out"
+                className={`w-full h-full ${item.fit === 'contain' ? 'object-contain' : 'object-cover'} object-center group-hover:scale-106 transition-transform duration-500 ease-out`}
                 loading="lazy"
               />
 
@@ -89,80 +108,72 @@ export const GallerySection: React.FC = () => {
         </div>
       </div>
 
-      {/* Lightbox Modal with AnimatePresence */}
-      <AnimatePresence>
-        {activeLightboxIndex !== null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            role="dialog"
-            aria-modal="true"
-            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
-            onClick={closeLightbox}
-          >
-            {/* Close button */}
-            <button
+      {/* Lightbox: portalled to <body> so the sticky header and section animations can't cover or clip it */}
+      {createPortal(
+        <AnimatePresence>
+          {active && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              role="dialog"
+              aria-modal="true"
+              aria-label={active.title}
+              className="fixed inset-0 z-[100] bg-[#101B2B]/95 backdrop-blur-md flex flex-col items-center justify-center gap-4 px-4 pt-20 pb-24 sm:px-24 sm:py-8"
               onClick={closeLightbox}
-              className="absolute top-6 right-6 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer z-50"
-              aria-label="Close lightbox"
             >
-              <X className="w-6 h-6" />
-            </button>
-
-            {/* Prev button */}
+              <span className="absolute top-7 left-6 text-xs tracking-widest text-white/60">
+                {activeLightboxIndex! + 1} / {GALLERY_ITEMS.length}
+              </span>
+              <button
+                autoFocus
+                onClick={closeLightbox}
+                className="absolute top-5 right-5 p-3 rounded-full bg-white text-[#101B2B] shadow-lg hover:scale-105 transition-transform cursor-pointer"
+                aria-label="Close photo"
+              >
+                <X className="w-5 h-5" />
+              </button>
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 prevImage();
               }}
-              className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer z-50"
+              className="absolute bottom-6 left-6 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 p-3 rounded-full bg-white text-[#101B2B] shadow-lg hover:scale-105 transition-transform cursor-pointer"
               aria-label="Previous image"
             >
-              <ChevronLeft className="w-6 h-6" />
+              <ChevronLeft className="w-5 h-5" />
             </button>
-
-            {/* Next button */}
             <button
               onClick={(e) => {
                 e.stopPropagation();
                 nextImage();
               }}
-              className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer z-50"
+              className="absolute bottom-6 right-6 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 p-3 rounded-full bg-white text-[#101B2B] shadow-lg hover:scale-105 transition-transform cursor-pointer"
               aria-label="Next image"
             >
-              <ChevronRight className="w-6 h-6" />
+              <ChevronRight className="w-5 h-5" />
             </button>
 
-            {/* Modal content */}
-            <motion.div
-              initial={{ scale: 0.92, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.92, opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="max-w-4xl max-h-[85vh] flex flex-col items-center justify-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <img
-                src={GALLERY_ITEMS[activeLightboxIndex].image}
-                alt={GALLERY_ITEMS[activeLightboxIndex].title}
-                className="max-h-[70vh] w-auto object-contain rounded-xl shadow-2xl mb-4"
+              <motion.img
+                key={active.id}
+                initial={{ scale: 0.96, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ duration: 0.25 }}
+                src={active.image}
+                alt={active.title}
+                onClick={(e) => e.stopPropagation()}
+                className="min-h-0 max-h-full max-w-full object-contain rounded-2xl shadow-2xl"
               />
-              <div className="text-center text-white">
-                <span className="text-xs uppercase tracking-widest text-[#E8A598]">
-                  {GALLERY_ITEMS[activeLightboxIndex].category}
-                </span>
-                <h3 className="font-serif text-xl sm:text-2xl mt-1">
-                  {GALLERY_ITEMS[activeLightboxIndex].title}
-                </h3>
-                <p className="text-xs sm:text-sm text-white/70 max-w-xl mx-auto mt-1 font-light">
-                  {GALLERY_ITEMS[activeLightboxIndex].subtitle}
-                </p>
+              <div className="shrink-0 max-w-xl text-center text-white" onClick={(e) => e.stopPropagation()}>
+                <span className="text-xs uppercase tracking-widest text-[#E8A598]">{active.category}</span>
+                <h3 className="font-serif text-xl sm:text-2xl mt-1">{active.title}</h3>
+                <p className="text-xs sm:text-sm text-white/70 mt-1 font-light">{active.subtitle}</p>
               </div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </section>
   );
 };

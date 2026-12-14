@@ -2,12 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { Navbar, NavPageId } from './components/Navbar';
 import { HomePage } from './pages/HomePage';
 import { AboutPage } from './pages/AboutPage';
-import { CreationsPage } from './pages/CreationsPage';
 import { CustomizationPage } from './pages/CustomizationPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { HowItWorksPage } from './pages/HowItWorksPage';
 import { ContactPage } from './pages/ContactPage';
-import { Footer } from './components/Footer';
+import Footer16 from './components/ui/footer-16';
 import { StickyMobileBar } from './components/StickyMobileBar';
 import { ScrollProgress } from './components/ScrollProgress';
 import { IMAGES } from './data/chibiData';
@@ -18,11 +17,11 @@ export default function App() {
   useEffect(() => {
     // Read initial hash from URL if present
     const parseHash = () => {
-      const hash = window.location.hash.replace('#', '') as NavPageId;
+      // old #creations links now live on the gallery
+      const hash = window.location.hash.replace('#', '').replace('creations', 'gallery') as NavPageId;
       const validPages: NavPageId[] = [
         'home',
         'about',
-        'creations',
         'customization',
         'gallery',
         'how-it-works',
@@ -85,19 +84,15 @@ export default function App() {
           />
         )}
 
-        {activePage === 'creations' && (
-          <CreationsPage
-            onNavigateHome={() => navigateTo('home')}
-            onNavigateCustomization={() => navigateTo('customization')}
-          />
-        )}
-
         {activePage === 'customization' && (
           <CustomizationPage onNavigateHome={() => navigateTo('home')} />
         )}
 
         {activePage === 'gallery' && (
-          <GalleryPage onNavigateHome={() => navigateTo('home')} />
+          <GalleryPage
+            onNavigateHome={() => navigateTo('home')}
+            onNavigateCustomization={() => navigateTo('customization')}
+          />
         )}
 
         {activePage === 'how-it-works' && (
@@ -112,8 +107,8 @@ export default function App() {
         )}
       </main>
 
-      {/* Footer with page links and hyperlinked creator company */}
-      <Footer onNavigate={navigateTo} />
+      {/* Footer with page links */}
+      <Footer16 onNavigate={navigateTo} />
 
       {/* Sticky WhatsApp Contact Bar for Mobile */}
       <StickyMobileBar />

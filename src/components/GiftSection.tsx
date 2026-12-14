@@ -1,7 +1,19 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { Gift, Heart, Cake, Gem, Users, PawPrint, Briefcase, Trophy, ArrowUpRight } from 'lucide-react';
-import { GIFT_MOMENTS, GiftMoment, BRAND_CONTACTS } from '../data/chibiData';
+import { GIFT_MOMENTS, GiftMoment, BRAND_CONTACTS, IMAGES } from '../data/chibiData';
+import blackRed from '../assets/instagram/couple-black-red-florals.jpg';
+
+// photo and crop focus for each occasion
+const PHOTOS: Record<string, [string, string]> = {
+  birthday: [IMAGES.familyPortrait, 'center'],
+  anniversary: [blackRed, 'center 55%'],
+  wedding: [IMAGES.couples, 'center'],
+  friendship: [IMAGES.hero, 'center'],
+  'pet-lovers': [IMAGES.petCompanion, 'center'],
+  graduation: [IMAGES.workspace, '75% center'],
+  'special-moments': [IMAGES.giftBox, 'center'],
+};
 
 export const GiftSection: React.FC = () => {
   const getIcon = (iconName: string) => {
@@ -53,44 +65,51 @@ export const GiftSection: React.FC = () => {
           </p>
         </motion.div>
 
-        {/* Moments Cards Grid with Stagger */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        {/* Photo cards: the first is double width so seven fill the grid evenly */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {GIFT_MOMENTS.map((moment, idx) => {
             const Icon = getIcon(moment.icon);
+            const [photo, position] = PHOTOS[moment.id] ?? [IMAGES.hero, 'center'];
             return (
-              <motion.div
+              <button
+                type="button"
                 key={moment.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-30px' }}
-                transition={{ duration: 0.5, delay: (idx % 4) * 0.08 }}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
                 onClick={() => handleMomentSelect(moment)}
-                className="bg-[#FAF7F2] p-6 rounded-2xl border border-[#E8E1D7] flex flex-col justify-between hover:border-[#7D2235] hover:shadow-md transition-shadow duration-200 cursor-pointer group"
+                className={`gift-card group relative block text-left h-[440px] rounded-3xl cursor-pointer ${idx === 0 ? 'sm:col-span-2' : ''}`}
               >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 rounded-full bg-[#EAE2D7] text-[#7D2235] flex items-center justify-center group-hover:bg-[#7D2235] group-hover:text-[#FAF7F2] transition-colors">
+                <span
+                  className="absolute inset-0 overflow-hidden rounded-3xl bg-[#101B2B] shadow-md group-hover:shadow-2xl"
+                >
+                  <img
+                    src={photo}
+                    alt=""
+                    loading="lazy"
+                    style={{ objectPosition: position }}
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 group-focus-visible:scale-110 transition-[scale] duration-700 ease-out"
+                  />
+                  <span className="absolute inset-0 bg-gradient-to-t from-[#101B2B] from-10% via-[#101B2B]/75 via-35% to-transparent to-65%" />
+
+                  <span className="absolute top-4 left-4 right-4 flex items-center justify-between gap-2">
+                    <span className="w-10 h-10 rounded-full bg-white text-[#7D2235] flex items-center justify-center shrink-0 group-hover:bg-[#7D2235] group-hover:text-white group-hover:rotate-12 transition-all duration-300">
                       <Icon className="w-5 h-5" />
-                    </div>
-                    <span className="text-[11px] text-[#7A8796] font-mono uppercase tracking-wider">
+                    </span>
+                    <span className="text-[11px] uppercase tracking-wider text-[#101B2B] bg-white/90 rounded-full px-3 py-1">
                       {moment.popularFor}
                     </span>
-                  </div>
+                  </span>
 
-                  <h3 className="font-serif text-xl font-medium text-[#101B2B] mb-2 group-hover:text-[#7D2235] transition-colors">
-                    {moment.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#5C6A79] leading-relaxed font-light mb-6">
-                    {moment.description}
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t border-[#EFEAE2] flex items-center justify-between text-xs font-medium text-[#7D2235]">
-                  <span>Request for this occasion</span>
-                  <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                </div>
-              </motion.div>
+                  <span className="absolute inset-x-0 bottom-0 p-6 block text-white">
+                    <span className="block font-serif text-xl font-medium mb-2">{moment.title}</span>
+                    <span className="block text-sm text-white/85 font-light leading-relaxed mb-4">{moment.description}</span>
+                    <span className="flex items-center justify-between border-t border-white/25 pt-3 text-xs font-medium">
+                      Request for this occasion
+                      <span className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center group-hover:bg-white group-hover:text-[#101B2B] transition-colors">
+                        <ArrowUpRight className="w-4 h-4" />
+                      </span>
+                    </span>
+                  </span>
+                </span>
+              </button>
             );
           })}
         </div>

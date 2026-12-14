@@ -1,3 +1,6 @@
+import blackRedCouple from '../assets/instagram/couple-black-red-florals.jpg';
+import sacredPair from '../assets/instagram/sacred-heart-and-our-lady.jpg';
+import sacredPairHome from '../assets/instagram/sacred-pair-home-display.jpg';
 export interface CreationItem {
   id: string;
   name: string;
@@ -16,6 +19,7 @@ export interface GalleryItem {
   category: string;
   image: string;
   aspect: 'portrait' | 'landscape' | 'square';
+  fit?: 'contain'; // show the whole photo instead of cropping to the card
 }
 
 export interface GiftMoment {
@@ -128,6 +132,33 @@ export const CREATIONS_DATA: CreationItem[] = [
 ];
 
 export const GALLERY_ITEMS: GalleryItem[] = [
+  {
+    id: 'gal-couple-red',
+    title: 'Matching Black & Red Couple',
+    subtitle: 'Hand-painted florals, gold-rimmed glasses',
+    category: 'Couples',
+    image: blackRedCouple,
+    aspect: 'portrait',
+    fit: 'contain',
+  },
+  {
+    id: 'gal-sacred',
+    title: 'Sacred Heart & Our Lady',
+    subtitle: 'Painted devotional pair with rosary detail',
+    category: 'Devotional',
+    image: sacredPair,
+    aspect: 'portrait',
+    fit: 'contain',
+  },
+  {
+    id: 'gal-sacred-home',
+    title: 'Devotional Pair at Home',
+    subtitle: 'Styled on a wooden board for the season',
+    category: 'Devotional',
+    image: sacredPairHome,
+    aspect: 'portrait',
+    fit: 'contain',
+  },
   {
     id: 'gal-1',
     title: 'The Sweet Chibi Collection',
